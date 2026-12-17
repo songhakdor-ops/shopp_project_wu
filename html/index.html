@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>Document</title>
+</head>
+<body>
+     <label for="">Please Select Vehicle</label>
+     <select id="">
+         <option value="car">Car</option>
+         <option value="moto">Moto</option>
+     </select>
+     <br>
+     <br>
+     <label for="">Please Enter Time in:</label>
+     <input type="time"  id="time_in"><br>
+     <Label>Please Enter Time Out:</Label>
+     <input type="time"   id="time_out"><br>
+     <button>Caculate</button><br>
+     <label for="">ថ្លៃផ្ញើរ រៀល</label>
+     <input type="text"   id="total_riel" readonly><br>
+     <label for="">ថ្លៃផ្ញើរ ដុល្លា</label>
+     <input type="text"   id="total_dollar" readonly>
+
+     <script>
+        function calculateSalary(){
+            let Vehicle = document.getElementById("vechicle").value;
+            let atarttime =  document.getElementById("time_in ").value;
+            let endtime =  document.getElementById("time_out ").value;
+        if (startTime =="" || endTime =="" )
+        alert("Please enter parkimg Time ")
+        }
+     </script>
+</body>
+</html>

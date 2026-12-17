@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Calculator</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans Khmer', sans-serif;
+            background: #f5f5f5;
+            padding: 12px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 35px;
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .left, .right {
+            background: #eb9595;
+            min-height: 590px;
+            padding: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #eee;
+            margin-bottom: 40px;
+            font-size: 25px;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        label {
+            font-size: 20px;
+            color: #111;
+        }
+
+        input, select {
+            width: 100%;
+            height: 62px;
+            border: 2px solid #222;
+            border-radius: 13px;
+            background: transparent;
+            padding: 10px 25px;
+            font-family: inherit;
+            font-size: 20px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #c51f1f;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        input[type="time"] {
+            cursor: pointer;
+        }
+
+        .button-group {
+            margin-left: 210px;
+            margin-top: 25px;
+        }
+
+        button {
+            width: 100%;
+            height: 62px;
+            background: #c91f1f;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 23px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #a91515;
+        }
+
+        .right {
+            padding: 90px 35px;
+        }
+
+        .right h3 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .right p {
+            font-size: 19px;
+            line-height: 1.8;
+            margin-left: 45px;
+        }
+
+        .night {
+            margin-top: 25px;
+        }
+
+        .result {
+            margin-top: 35px;
+            font-size: 19px;
+        }
+
+        .result p {
+            margin: 8px 0;
+        }
+
+        .error {
+            color: #850000;
+            margin-top: 15px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 800px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .left, .right {
+                min-height: auto;
+                padding: 25px 15px;
+            }
+
+            .form-group {
+                grid-template-columns: 1fr;
+                gap: 5px;
+            }
+
+            .button-group {
+                margin-left: 0;
+            }
+
+            .right {
+                padding: 35px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT SIDE -->
+    <div class="left">
+
+        <h2>គណនាប្រាក់ឈ្នួល</h2>
+
+        <div class="form-group">
+            <label>ប្រភេទម៉ោងការងារ:</label>
+            <select id="workType">
+                <option value="day">ថ្ងៃ</option>
+                <option value="night">យប់</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>ម៉ោងចូល</label>
+            <input type="time" id="startTime">
+        </div>
+
+        <div class="form-group">
+            <label>ម៉ោងចេញ</label>
+            <input type="time" id="endTime">
+        </div><div class="form-group">
+            <label>ប្រាក់ឈ្នួល រៀល</label>
+            <input type="text" id="riel" readonly placeholder="៛">
+        </div>
+
+        <div class="form-group">
+            <label>ប្រាក់ឈ្នួល ដុល្លារ</label>
+            <input type="text" id="dollar" readonly placeholder="$">
+        </div>
+
+        <div class="button-group">
+            <button onclick="calculateSalary()">គណនា</button>
+        </div>
+
+        <p class="error" id="error"></p>
+
+    </div>
+
+
+    <!-- RIGHT SIDE -->
+    <div class="right">
+
+        <h3>ថ្ងៃ</h3>
+
+        <p>
+            + ប្រើប្រាស់មិនលើស 8h ⇒ 1h = 500៛
+            <br>
+            + លើសពី 8h ⇒ 1h = 1500៛
+        </p>
+
+        <div class="night">
+            <h3>យប់</h3>
+
+            <p>
+                + ប្រើប្រាស់មិនលើស 8h ⇒ 1h = 200៛
+                <br>
+                + លើសពី 8h ⇒ 1h = ៛250
+            </p>
+        </div>
+
+        <div class="result" id="result"></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    function calculateSalary() {
+
+        const type = document.getElementById("workType").value;
+
+        const start = document.getElementById("startTime").value;
+        const end = document.getElementById("endTime").value;
+
+        const error = document.getElementById("error");
+
+        error.innerHTML = "";
+
+        if (!start || !end) {
+            error.innerHTML = "សូមបញ្ចូលម៉ោងចូល និងម៉ោងចេញ!";
+            return;
+        }
+
+        let startMinutes =
+            Number(start.split(":")[0]) * 60 +
+            Number(start.split(":")[1]);
+
+        let endMinutes =
+            Number(end.split(":")[0]) * 60 +
+            Number(end.split(":")[1]);
+
+        // Support overnight work
+        if (endMinutes <= startMinutes) {
+            endMinutes += 24 * 60;
+        }
+
+        let totalHours = (endMinutes - startMinutes) / 60;
+
+        let normalRate;
+        let overtimeRate;
+
+        if (type === "day") {
+            normalRate = 500;
+            overtimeRate = 1000;
+        } else {
+            normalRate = 200;
+            overtimeRate = 300;
+        }
+
+        // Calculate salary
+        let normalHours = Math.min(totalHours, 8);
+        let overtimeHours = Math.max(totalHours - 8, 0);
+
+        let salary =
+            (normalHours * normalRate) +
+            (overtimeHours * overtimeRate);
+
+        // Convert Riel to USD (4000 Riel = 1 USD)
+        const exchangeRate = 4000;
+
+        let dollar = salary / exchangeRate;
+
+        // Display results
+        document.getElementById("riel").value =
+            salary.toLocaleString("en-US") + " ៛";
+
+        document.getElementById("dollar").value =
+            "$ " + dollar.toFixed(2);
+
+        document.getElementById("result").innerHTML = `
+            <p>ម៉ោងធ្វើការសរុប: ${totalHours} ម៉ោង</p>
+            <p>ម៉ោងធម្មតា: ${normalHours} ម៉ោង</p>
+            <p>ម៉ោងបន្ថែម: ${overtimeHours} ម៉ោង</p>
+            <p>ប្រាក់សរុប: ${salary.toLocaleString("en-US")} ៛</p>
+        `;
+    }
+
+</script>
+
+</body>
+</html>

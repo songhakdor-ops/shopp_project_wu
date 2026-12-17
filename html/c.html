@@ -1,0 +1,123 @@
+<div class="form-group">
+            <label>ប្រាក់ឈ្នួល រៀល</label>
+            <input type="text" id="riel" readonly placeholder="៛">
+        </div>
+
+        <div class="form-group">
+            <label>ប្រាក់ឈ្នួល ដុល្លារ</label>
+            <input type="text" id="dollar" readonly placeholder="$">
+        </div>
+
+        <div class="button-group">
+            <button onclick="calculateSalary()">គណនា</button>
+        </div>
+
+        <p class="error" id="error"></p>
+
+    </div>
+
+
+    <!-- RIGHT SIDE -->
+    <div class="right">
+
+        <h3>ថ្ងៃ</h3>
+
+        <p>
+            + ប្រើប្រាស់មិនលើស 8h ⇒ 1h = 500៛
+            <br>
+            + លើសពី 8h ⇒ 1h = 1500៛
+        </p>
+
+        <div class="night">
+            <h3>យប់</h3>
+
+            <p>
+                + ប្រើប្រាស់មិនលើស 8h ⇒ 1h = 200៛
+                <br>
+                + លើសពី 8h ⇒ 1h = ៛250
+            </p>
+        </div>
+
+        <div class="result" id="result"></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    function calculateSalary() {
+
+        const type = document.getElementById("workType").value;
+
+        const start = document.getElementById("startTime").value;
+        const end = document.getElementById("endTime").value;
+
+        const error = document.getElementById("error");
+
+        error.innerHTML = "";
+
+        if (!start || !end) {
+            error.innerHTML = "សូមបញ្ចូលម៉ោងចូល និងម៉ោងចេញ!";
+            return;
+        }
+
+        let startMinutes =
+            Number(start.split(":")[0]) * 60 +
+            Number(start.split(":")[1]);
+
+        let endMinutes =
+            Number(end.split(":")[0]) * 60 +
+            Number(end.split(":")[1]);
+
+        // Support overnight work
+        if (endMinutes <= startMinutes) {
+            endMinutes += 24 * 60;
+        }
+
+        let totalHours = (endMinutes - startMinutes) / 60;
+
+        let normalRate;
+        let overtimeRate;
+
+        if (type === "day") {
+            normalRate = 500;
+            overtimeRate = 1000;
+        } else {
+            normalRate = 200;
+            overtimeRate = 300;
+        }
+
+        // Calculate salary
+        let normalHours = Math.min(totalHours, 8);
+        let overtimeHours = Math.max(totalHours - 8, 0);
+
+        let salary =
+            (normalHours * normalRate) +
+            (overtimeHours * overtimeRate);
+
+        // Convert Riel to USD (4000 Riel = 1 USD)
+        const exchangeRate = 4000;
+
+        let dollar = salary / exchangeRate;
+
+        // Display results
+        document.getElementById("riel").value =
+            salary.toLocaleString("en-US") + " ៛";
+
+        document.getElementById("dollar").value =
+            "$ " + dollar.toFixed(2);
+
+        document.getElementById("result").innerHTML = `
+            <p>ម៉ោងធ្វើការសរុប: ${totalHours} ម៉ោង</p>
+            <p>ម៉ោងធម្មតា: ${normalHours} ម៉ោង</p>
+            <p>ម៉ោងបន្ថែម: ${overtimeHours} ម៉ោង</p>
+            <p>ប្រាក់សរុប: ${salary.toLocaleString("en-US")} ៛</p>
+        `;
+    }
+
+</script>
+
+</body>
+</html>
